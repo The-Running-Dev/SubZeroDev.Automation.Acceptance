@@ -1,0 +1,46 @@
+name: VM acceptance
+
+on:
+  workflow_dispatch:
+    inputs:
+      scenario:
+        description: Scenario to run on SzaVerify01
+        type: choice
+        options:
+          - windows-vm.json
+          - expected-failure.json
+        default: windows-vm.json
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create the staged input
+        run: |
+          mkdir -p out
+          printf 'SubZeroDev.Automation caller input %s-%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > out/marker.txt
+          echo "marker.txt SHA-256: $(sha256sum out/marker.txt | cut -d' ' -f1)" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Upload the staged input
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: windows-packages
+          path: out/marker.txt
+          if-no-files-found: error
+
+  vm_acceptance:
+    needs: build
+    uses: The-Running-Dev/SubZeroDev.Automation/.github/workflows/hyperv-acceptance.yml@b383d9458257e69165b5f29d9e29a6dcf66fe1c4
+    with:
+      runner_ref: b383d9458257e69165b5f29d9e29a6dcf66fe1c4
+      vm_name: SzaVerify01
+      checkpoint: clean
+      scenario_path: ${{ inputs.scenario }}
+      input_artifact: windows-packages
+    secrets:
+      GUEST_ADMIN_USER: ${{ secrets.GUEST_ADMIN_USER }}
+      GUEST_ADMIN_PASSWORD: ${{ secrets.GUEST_ADMIN_PASSWORD }}
+      GUEST_STANDARD_USER: ${{ secrets.GUEST_STANDARD_USER }}
+      GUEST_STANDARD_PASSWORD: ${{ secrets.GUEST_STANDARD_PASSWORD }}
