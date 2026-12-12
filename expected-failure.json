@@ -1,0 +1,28 @@
+{
+  "SchemaVersion": 1,
+  "Name": "Caller negative control",
+  "Packages": {
+    "marker": "artifacts/marker.txt"
+  },
+  "Steps": [
+    {
+      "Id": "staged-input",
+      "Account": "Standard",
+      "Action": "Script",
+      "Package": "marker",
+      "Script": "automation/smoke.ps1"
+    },
+    {
+      "Id": "missing-file",
+      "Account": "Standard",
+      "Action": "AssertState",
+      "Assertions": [
+        {
+          "Type": "File",
+          "Path": "%SystemRoot%\\SubZeroDev.Automation-negative-control-57c15754-3a65-4b79-9f73-217b70bdd2de",
+          "State": "Present"
+        }
+      ]
+    }
+  ]
+}

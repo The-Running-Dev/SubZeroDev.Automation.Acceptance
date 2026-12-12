@@ -1,0 +1,23 @@
+{
+  "SchemaVersion": 1,
+  "Name": "Caller smoke with a staged input",
+  "Packages": {
+    "marker": "artifacts/marker.txt"
+  },
+  "Steps": [
+    {
+      "Id": "admin-desktop",
+      "Account": "Administrator",
+      "Action": "Script",
+      "Package": "marker",
+      "Script": "automation/smoke.ps1"
+    },
+    {
+      "Id": "standard-desktop",
+      "Account": "Standard",
+      "Action": "Script",
+      "Package": "marker",
+      "Script": "automation/smoke.ps1"
+    }
+  ]
+}
