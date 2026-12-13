@@ -1,0 +1,47 @@
+name: WindowManager VM acceptance
+
+# Runs the whole scripted WindowManager acceptance on the disposable fixture, replacement
+# mode included. To test another candidate, change the pins below.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  BUNDLE_URL: https://github.com/The-Running-Dev/SubZeroDev.WindowManager/releases/download/acceptance-vm-2026-12-13-r1/WindowManager-VM-acceptance-2026-12-13-r1.zip
+  BUNDLE_SHA256: f2853758a316178379dd6f770264b78300b04060ab0b6d60ab985b9b5061e3a4
+  BOOTSTRAP_URL: https://raw.githubusercontent.com/The-Running-Dev/SubZeroDev.WindowManager/6d3ca452dbc3004064673e27f9a18b0dde1754be/tools/Start-AcceptanceVM.ps1
+  BOOTSTRAP_SHA256: 4414cd4525e6f8b69ccbbae6fac74c4ef518fb487fdaaa9075636ede8eaed603
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch and verify the pinned candidate
+        run: |
+          mkdir -p out
+          curl --fail --silent --show-error --location --output out/bundle.zip "$BUNDLE_URL"
+          curl --fail --silent --show-error --location --output out/Start-AcceptanceVM.ps1 "$BOOTSTRAP_URL"
+          printf '%s  %s\n' "$BUNDLE_SHA256" out/bundle.zip "$BOOTSTRAP_SHA256" out/Start-AcceptanceVM.ps1 | sha256sum --check
+      - name: Upload the staged input
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: windowmanager-packages
+          path: out/
+          if-no-files-found: error
+
+  vm_acceptance:
+    needs: build
+    uses: The-Running-Dev/SubZeroDev.Automation/.github/workflows/hyperv-acceptance.yml@d593217b9343aab304d3fa9b60aa2ac12427c80d
+    with:
+      runner_ref: d593217b9343aab304d3fa9b60aa2ac12427c80d
+      vm_name: SzaVerify01
+      checkpoint: clean
+      scenario_path: windowmanager.json
+      input_artifact: windowmanager-packages
+    secrets:
+      GUEST_ADMIN_USER: ${{ secrets.GUEST_ADMIN_USER }}
+      GUEST_ADMIN_PASSWORD: ${{ secrets.GUEST_ADMIN_PASSWORD }}
+      GUEST_STANDARD_USER: ${{ secrets.GUEST_STANDARD_USER }}
+      GUEST_STANDARD_PASSWORD: ${{ secrets.GUEST_STANDARD_PASSWORD }}
