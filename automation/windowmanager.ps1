@@ -24,6 +24,8 @@ function Assert-Phase([string]$expected) {
 }
 
 $auto = Join-Path $install 'Invoke-AcceptanceAuto.ps1'
+# Passed explicitly: the pinned script cannot default it under Windows PowerShell's -File.
+$target = "-InstallDirectory `"$install`""
 try {
     switch ($id) {
         'coexistence' {
@@ -31,15 +33,15 @@ try {
             $bundle = Join-Path $Context.PackagesDirectory 'bundle\bundle.zip'
             Invoke-Script 'install' $bootstrap "-BundlePath `"$bundle`" -InstallDirectory `"$install`" -NoLaunch"
             # -SnapshotTaken: the runner restored this disposable VM from its checkpoint.
-            Invoke-Script $id $auto '-ConfirmDisposableVm -IncludeReplacement -SnapshotTaken -ExternalSignIn'
+            Invoke-Script $id $auto "-ConfirmDisposableVm -IncludeReplacement -SnapshotTaken -ExternalSignIn $target"
             Assert-Phase 'replacement-run'
         }
         'replacement' {
-            Invoke-Script $id $auto '-Resume -ConfirmDisposableVm'
+            Invoke-Script $id $auto "-Resume -ConfirmDisposableVm $target"
             Assert-Phase 'restore-check'
         }
         'restored' {
-            Invoke-Script $id $auto '-Resume -ConfirmDisposableVm'
+            Invoke-Script $id $auto "-Resume -ConfirmDisposableVm $target"
             Assert-Phase 'done'
         }
         default { throw "Unknown step '$id'." }
