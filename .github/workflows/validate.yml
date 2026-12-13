@@ -22,7 +22,7 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: The-Running-Dev/SubZeroDev.Automation
-          ref: b383d9458257e69165b5f29d9e29a6dcf66fe1c4
+          ref: d593217b9343aab304d3fa9b60aa2ac12427c80d
           path: automation
           persist-credentials: false
       # The runner needs PowerShell 7.6. A runner image with an older one gets the latest 7.6 release.
@@ -48,8 +48,10 @@ jobs:
           $ErrorActionPreference = 'Stop'
           New-Item -ItemType Directory -Path artifacts -Force | Out-Null
           Set-Content -LiteralPath artifacts/marker.txt -Value 'SubZeroDev.Automation caller input validate'
+          # Validation only needs the package paths to exist.
+          New-Item -ItemType File -Path artifacts/bundle.zip, artifacts/Start-AcceptanceVM.ps1 -Force | Out-Null
           $runner = Join-Path $env:GITHUB_WORKSPACE 'automation/Invoke-VmScenario.ps1'
-          foreach ($scenario in 'windows-vm.json', 'expected-failure.json') {
+          foreach ($scenario in 'windows-vm.json', 'expected-failure.json', 'windowmanager.json') {
             $result = & $runner -ScenarioPath $scenario -ValidateOnly
             "$scenario $($result.StepIds -join ', ')"
           }

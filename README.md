@@ -11,4 +11,10 @@ Run **VM acceptance** from the Actions tab on `main`:
 
 The `build` job uploads `marker.txt` as the `windows-packages` artifact. The reusable workflow stages it under `artifacts/` and uploads the run evidence, which excludes staged inputs.
 
+## WindowManager
+
+Run **WindowManager VM acceptance** from the Actions tab on `main`. No other step is needed. `windowmanager.json` installs the pinned [SubZeroDev.WindowManager](https://github.com/The-Running-Dev/SubZeroDev.WindowManager) candidate as the standard user, runs the coexistence checks, registers it as the shell, restarts and signs in for the replacement checks, restores Explorer, and restarts once more to prove it. The run fails on any failed check; the evidence holds `acceptance-results` for each step.
+
+To test another candidate, change the pins at the top of `.github/workflows/windowmanager.yml`.
+
 Configure `GUEST_ADMIN_USER`, `GUEST_ADMIN_PASSWORD`, `GUEST_STANDARD_USER` and `GUEST_STANDARD_PASSWORD` as repository secrets. Workflows from outside contributors' pull requests need approval every time, because the runner has administrator access to the Hyper-V host.
