@@ -32,9 +32,9 @@ jobs:
 
   vm_acceptance:
     needs: build
-    uses: The-Running-Dev/SubZeroDev.Automation/.github/workflows/hyperv-acceptance.yml@b383d9458257e69165b5f29d9e29a6dcf66fe1c4
+    uses: The-Running-Dev/SubZeroDev.Automation/.github/workflows/hyperv-acceptance.yml@12288f727005d88875e9e68f462e00bc52755d5e
     with:
-      runner_ref: b383d9458257e69165b5f29d9e29a6dcf66fe1c4
+      runner_ref: 12288f727005d88875e9e68f462e00bc52755d5e
       vm_name: SzaVerify01
       checkpoint: clean
       scenario_path: ${{ inputs.scenario }}
