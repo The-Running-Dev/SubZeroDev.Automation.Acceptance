@@ -9,10 +9,10 @@ permissions:
   contents: read
 
 env:
-  BUNDLE_URL: https://github.com/The-Running-Dev/SubZeroDev.WindowManager/releases/download/acceptance-vm-2026-12-15-r7/WindowManager-VM-acceptance-2026-12-15-r7.zip
-  BUNDLE_SHA256: 99858f1bbd8bcec2e89903a927cd225d3f105894d45e5aefdd323ee1e70ab017
-  BOOTSTRAP_URL: https://raw.githubusercontent.com/The-Running-Dev/SubZeroDev.WindowManager/bf7b9083ae65acb33a64dbea4411583345f783eb/tools/Start-AcceptanceVM.ps1
-  BOOTSTRAP_SHA256: 025696f3b3826d9be258a4a9685d64dcc49510d385858c0a7204eae965698f1e
+  BUNDLE_URL: https://github.com/The-Running-Dev/SubZeroDev.WindowManager/releases/download/acceptance-vm-2026-12-15-r8/WindowManager-VM-acceptance-2026-12-15-r8.zip
+  BUNDLE_SHA256: 113df908b48bc10fe5f3c71c4fe439d8d286a6113ca42f3ccd9c375bf74d2303
+  BOOTSTRAP_URL: https://raw.githubusercontent.com/The-Running-Dev/SubZeroDev.WindowManager/257bc24c926fabef79736f9fd7641202e64cbe7e/tools/Start-AcceptanceVM.ps1
+  BOOTSTRAP_SHA256: 0a5cc9be8589948c954cd38679ef73e5cd95b1798a4bb8a2483e75b20dc377a1
 
 jobs:
   build:
