@@ -9,7 +9,7 @@ permissions:
 jobs:
   diagnostics:
     if: github.event_name == 'workflow_dispatch' && github.ref_protected
-    runs-on: [self-hosted, Windows, beast-hyperv]
+    runs-on: [self-hosted, Windows, windows-hyperv]
     timeout-minutes: 10
     steps:
       - name: Check out read-only diagnostic script
