@@ -17,7 +17,7 @@ Run **WindowManager VM acceptance** from the Actions tab on `main`. No other ste
 
 WindowManager owns its scenario, guest hook and candidate pins. The build job checks out the immutable commit in `windowmanager-source.json`, stages and verifies its candidate, then validates the staged scenario before requesting the Hyper-V runner. To test another candidate, update that source pin. No commands inside the VM are needed. Per-step `acceptance-summary.json` files retain failed and inconclusive checks; a green orchestration run does not resolve manual acceptance gates.
 
-The current pin stages [r17](https://github.com/The-Running-Dev/SubZeroDev.WindowManager/releases/tag/acceptance-vm-2026-12-19-r17), including the thumbnail repaint and native taskbar badge checks added after r16. Run it once from the host:
+The current pin stages [r26](https://github.com/The-Running-Dev/SubZeroDev.WindowManager/releases/tag/acceptance-vm-2026-12-20-r26), including native window identity, seventeen shell recovery/power stages, and Shift key-state recovery. Run it once from the host:
 
 ```powershell
 gh workflow run windowmanager.yml --repo The-Running-Dev/SubZeroDev.Automation.Acceptance --ref main
