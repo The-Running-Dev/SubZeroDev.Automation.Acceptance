@@ -51,7 +51,27 @@ jobs:
           # Validation only needs the package paths to exist.
           New-Item -ItemType File -Path artifacts/bundle.zip, artifacts/Start-AcceptanceVM.ps1 -Force | Out-Null
           $runner = Join-Path $env:GITHUB_WORKSPACE 'automation/Invoke-VmScenario.ps1'
-          foreach ($scenario in 'windows-vm.json', 'expected-failure.json', 'windowmanager.json') {
+          foreach ($scenario in 'windows-vm.json', 'expected-failure.json') {
             $result = & $runner -ScenarioPath $scenario -ValidateOnly
             "$scenario $($result.StepIds -join ', ')"
           }
+      - name: Read WindowManager source pin
+        id: source
+        shell: pwsh
+        working-directory: app
+        run: |
+          $pin = Get-Content windowmanager-source.json -Raw | ConvertFrom-Json
+          if ($pin.commit -cnotmatch '^[0-9a-f]{40}$') { throw 'Expected an immutable source commit.' }
+          "commit=$($pin.commit)" >> $env:GITHUB_OUTPUT
+      - name: Check out WindowManager
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: The-Running-Dev/SubZeroDev.WindowManager
+          ref: ${{ steps.source.outputs.commit }}
+          path: windowmanager
+          persist-credentials: false
+      - name: Validate the app-owned WindowManager scenario
+        shell: pwsh
+        run: |
+          & windowmanager/tools/Stage-AutomationAcceptance.ps1 -OutputDirectory app/artifacts/windowmanager
+          & automation/Invoke-VmScenario.ps1 -ScenarioPath app/artifacts/windowmanager/windows-vm.json -ValidateOnly
