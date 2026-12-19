@@ -22,7 +22,7 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: The-Running-Dev/SubZeroDev.Automation
-          ref: 12288f727005d88875e9e68f462e00bc52755d5e
+          ref: bef0dd5181ae151c87a04f9dee880f9cc65a5f10
           path: automation
           persist-credentials: false
       # The runner needs PowerShell 7.6. A runner image with an older one gets the latest 7.6 release.

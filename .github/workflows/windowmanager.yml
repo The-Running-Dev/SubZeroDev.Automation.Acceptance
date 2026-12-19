@@ -34,7 +34,7 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: The-Running-Dev/SubZeroDev.Automation
-          ref: d593217b9343aab304d3fa9b60aa2ac12427c80d
+          ref: bef0dd5181ae151c87a04f9dee880f9cc65a5f10
           path: automation
           persist-credentials: false
       - name: Stage and validate the app-owned candidate
@@ -52,9 +52,9 @@ jobs:
 
   vm_acceptance:
     needs: build
-    uses: The-Running-Dev/SubZeroDev.Automation/.github/workflows/hyperv-acceptance.yml@d593217b9343aab304d3fa9b60aa2ac12427c80d
+    uses: The-Running-Dev/SubZeroDev.Automation/.github/workflows/hyperv-acceptance.yml@bef0dd5181ae151c87a04f9dee880f9cc65a5f10
     with:
-      runner_ref: d593217b9343aab304d3fa9b60aa2ac12427c80d
+      runner_ref: bef0dd5181ae151c87a04f9dee880f9cc65a5f10
       vm_name: SzaVerify01
       checkpoint: clean
       scenario_path: artifacts/windows-vm.json
