@@ -16,7 +16,7 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: The-Running-Dev/SubZeroDev.WindowManager
-          ref: 7093ddddf774a7e5ef2541039635ec47cfbe5ceb
+          ref: 4c43f49757414dc0902178577d06e370fb075aa9
           persist-credentials: false
       - name: Read current guest faults without resetting the VM
         shell: pwsh
@@ -32,6 +32,7 @@ jobs:
           & ./tools/automation/Read-GuestDiagnostics.ps1 -VMName SzaVerify01 -Credential $credential -OutputPath $output
           & ./tools/automation/Test-GuestNotificationBaseline.ps1 -VMName SzaVerify01 -Credential $credential -StandardUser $env:GUEST_STANDARD_USER -OutputPath (Join-Path $env:RUNNER_TEMP "wm-baseline-$env:GITHUB_RUN_ID.json")
       - name: Upload Windows service and crash diagnostics
+        if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: windowmanager-diagnostics
