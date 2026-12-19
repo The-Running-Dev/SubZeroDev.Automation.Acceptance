@@ -17,4 +17,14 @@ Run **WindowManager VM acceptance** from the Actions tab on `main`. No other ste
 
 WindowManager owns its scenario, guest hook and candidate pins. The build job checks out the immutable commit in `windowmanager-source.json`, stages and verifies its candidate, then validates the staged scenario before requesting the Hyper-V runner. To test another candidate, update that source pin. No commands inside the VM are needed. Per-step `acceptance-summary.json` files retain failed and inconclusive checks; a green orchestration run does not resolve manual acceptance gates.
 
+The current pin stages [r17](https://github.com/The-Running-Dev/SubZeroDev.WindowManager/releases/tag/acceptance-vm-2026-12-19-r17), including the thumbnail repaint and native taskbar badge checks added after r16. Run it once from the host:
+
+```powershell
+gh workflow run windowmanager.yml --repo The-Running-Dev/SubZeroDev.Automation.Acceptance --ref main
+gh run list --repo The-Running-Dev/SubZeroDev.Automation.Acceptance --workflow windowmanager.yml --limit 1
+gh run watch RUN_ID --repo The-Running-Dev/SubZeroDev.Automation.Acceptance --exit-status
+```
+
+The runner restores the `clean` checkpoint and starts `SzaVerify01` even when it is stopped. It runs on Beast's `beast-hyperv` runner; the existing `Win11` VM is not this workflow's fixture. Do not start a second run while the first is using the VM.
+
 Configure `GUEST_ADMIN_USER`, `GUEST_ADMIN_PASSWORD`, `GUEST_STANDARD_USER` and `GUEST_STANDARD_PASSWORD` as repository secrets. Workflows from outside contributors' pull requests need approval every time, because the runner has administrator access to the Hyper-V host.
