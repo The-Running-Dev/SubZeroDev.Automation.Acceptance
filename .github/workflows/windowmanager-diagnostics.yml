@@ -16,22 +16,26 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: The-Running-Dev/SubZeroDev.WindowManager
-          ref: 930e44481602707fa2888d3c3e1fe9778785e679
+          ref: 7093ddddf774a7e5ef2541039635ec47cfbe5ceb
           persist-credentials: false
       - name: Read current guest faults without resetting the VM
         shell: pwsh
         env:
           GUEST_ADMIN_USER: ${{ secrets.GUEST_ADMIN_USER }}
           GUEST_ADMIN_PASSWORD: ${{ secrets.GUEST_ADMIN_PASSWORD }}
+          GUEST_STANDARD_USER: ${{ secrets.GUEST_STANDARD_USER }}
         run: |
           $ErrorActionPreference = 'Stop'
           $secret = ConvertTo-SecureString $env:GUEST_ADMIN_PASSWORD -AsPlainText -Force
           $credential = [pscredential]::new($env:GUEST_ADMIN_USER, $secret)
           $output = Join-Path $env:RUNNER_TEMP "wm-diagnostics-$env:GITHUB_RUN_ID.json"
           & ./tools/automation/Read-GuestDiagnostics.ps1 -VMName SzaVerify01 -Credential $credential -OutputPath $output
+          & ./tools/automation/Test-GuestNotificationBaseline.ps1 -VMName SzaVerify01 -Credential $credential -StandardUser $env:GUEST_STANDARD_USER -OutputPath (Join-Path $env:RUNNER_TEMP "wm-baseline-$env:GITHUB_RUN_ID.json")
       - name: Upload Windows service and crash diagnostics
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: windowmanager-diagnostics
-          path: ${{ runner.temp }}/wm-diagnostics-${{ github.run_id }}.json
+          path: |
+            ${{ runner.temp }}/wm-diagnostics-${{ github.run_id }}.json
+            ${{ runner.temp }}/wm-baseline-${{ github.run_id }}.json
           if-no-files-found: error
