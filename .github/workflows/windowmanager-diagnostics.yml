@@ -3,6 +3,10 @@ name: WindowManager existing VM diagnostics
 on:
   workflow_dispatch:
     inputs:
+      notification_cpu_trace:
+        description: Profile the installed production notification worker for two minutes without resetting the VM
+        type: boolean
+        default: false
       notification_baseline:
         description: Run the independent notification baseline (includes an event subscription that can fault the Windows broker)
         type: boolean
@@ -19,14 +23,18 @@ jobs:
   diagnostics:
     if: github.event_name == 'workflow_dispatch' && github.ref_protected
     runs-on: [self-hosted, Windows, windows-hyperv]
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - name: Check out diagnostic scripts
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: The-Running-Dev/SubZeroDev.WindowManager
-          ref: 16567e986c1fa2e906aafe7d9995da7bcd98cd75
+          ref: a4bf30b8237a3fbea221d78faebb260c30237a2e
           persist-credentials: false
+      - name: Install host CPU trace tool
+        if: inputs.notification_cpu_trace
+        shell: pwsh
+        run: dotnet tool install dotnet-trace --version 10.0.750501 --tool-path "$env:RUNNER_TEMP/wm-trace-tool"
       - name: Read current guest faults without resetting the VM
         shell: pwsh
         env:
@@ -35,13 +43,19 @@ jobs:
           GUEST_STANDARD_USER: ${{ secrets.GUEST_STANDARD_USER }}
           RESTORE_EXPLORER: ${{ inputs.restore_explorer }}
           NOTIFICATION_BASELINE: ${{ inputs.notification_baseline }}
+          NOTIFICATION_CPU_TRACE: ${{ inputs.notification_cpu_trace }}
         run: |
           $ErrorActionPreference = 'Stop'
+          if ($env:NOTIFICATION_CPU_TRACE -eq 'true' -and ($env:NOTIFICATION_BASELINE -eq 'true' -or $env:RESTORE_EXPLORER -eq 'true')) {
+            throw 'The CPU trace runs separately from the independent baseline and restore operation.'
+          }
           $secret = ConvertTo-SecureString $env:GUEST_ADMIN_PASSWORD -AsPlainText -Force
           $credential = [pscredential]::new($env:GUEST_ADMIN_USER, $secret)
           $output = Join-Path $env:RUNNER_TEMP "wm-diagnostics-$env:GITHUB_RUN_ID.json"
           & ./tools/automation/Read-GuestDiagnostics.ps1 -VMName SzaVerify01 -Credential $credential -StandardUser $env:GUEST_STANDARD_USER -OutputPath $output
-          if ($env:NOTIFICATION_BASELINE -eq 'true') {
+          if ($env:NOTIFICATION_CPU_TRACE -eq 'true') {
+            & ./tools/automation/Trace-GuestNotifications.ps1 -VMName SzaVerify01 -Credential $credential -StandardUser $env:GUEST_STANDARD_USER -TraceToolDirectory (Join-Path $env:RUNNER_TEMP 'wm-trace-tool') -OutputDirectory (Join-Path $env:RUNNER_TEMP "wm-notification-cpu-$env:GITHUB_RUN_ID")
+          } elseif ($env:NOTIFICATION_BASELINE -eq 'true') {
             & ./tools/automation/Test-GuestNotificationBaseline.ps1 -VMName SzaVerify01 -Credential $credential -StandardUser $env:GUEST_STANDARD_USER -RestoreExplorer:($env:RESTORE_EXPLORER -eq 'true') -OutputPath (Join-Path $env:RUNNER_TEMP "wm-baseline-$env:GITHUB_RUN_ID.json")
           } elseif ($env:RESTORE_EXPLORER -eq 'true') {
             throw 'restore_explorer requires notification_baseline; read-only diagnosis never changes the desktop.'
@@ -54,4 +68,5 @@ jobs:
           path: |
             ${{ runner.temp }}/wm-diagnostics-${{ github.run_id }}.json
             ${{ runner.temp }}/wm-baseline-${{ github.run_id }}.json
+            ${{ runner.temp }}/wm-notification-cpu-${{ github.run_id }}/
           if-no-files-found: error
