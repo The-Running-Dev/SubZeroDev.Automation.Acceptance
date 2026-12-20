@@ -29,7 +29,7 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: The-Running-Dev/SubZeroDev.WindowManager
-          ref: 371fe3e2f7b367f33fcc1e9b8648461eae641042
+          ref: bc22639bb2a8610524d689ff3dbd0ce723d15dde
           persist-credentials: false
       - name: Install host CPU trace tool
         if: inputs.notification_cpu_trace
