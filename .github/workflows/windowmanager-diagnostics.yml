@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       notification_cpu_trace:
-        description: Profile the installed production notification worker for two minutes without resetting the VM
+        description: Capture Windows CPU stacks for the installed production notification worker without resetting the VM
         type: boolean
         default: false
       notification_baseline:
@@ -29,12 +29,8 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: The-Running-Dev/SubZeroDev.WindowManager
-          ref: 2c7f3370aad55795aceb00bfdb533695033a1528
+          ref: effedc0e342329a34aa9a2a9890fd366635ec85a
           persist-credentials: false
-      - name: Install host CPU trace tool
-        if: inputs.notification_cpu_trace
-        shell: pwsh
-        run: dotnet tool install dotnet-trace --version 10.0.750501 --tool-path "$env:RUNNER_TEMP/wm-trace-tool"
       - name: Read current guest faults without resetting the VM
         shell: pwsh
         env:
@@ -54,7 +50,7 @@ jobs:
           $output = Join-Path $env:RUNNER_TEMP "wm-diagnostics-$env:GITHUB_RUN_ID.json"
           & ./tools/automation/Read-GuestDiagnostics.ps1 -VMName SzaVerify01 -Credential $credential -StandardUser $env:GUEST_STANDARD_USER -OutputPath $output
           if ($env:NOTIFICATION_CPU_TRACE -eq 'true') {
-            & ./tools/automation/Trace-GuestNotifications.ps1 -VMName SzaVerify01 -Credential $credential -StandardUser $env:GUEST_STANDARD_USER -TraceToolDirectory (Join-Path $env:RUNNER_TEMP 'wm-trace-tool') -OutputDirectory (Join-Path $env:RUNNER_TEMP "wm-notification-cpu-$env:GITHUB_RUN_ID")
+            & ./tools/automation/Trace-GuestNotifications.ps1 -VMName SzaVerify01 -Credential $credential -StandardUser $env:GUEST_STANDARD_USER -TraceToolDirectory (Join-Path $env:RUNNER_TEMP 'wm-trace-tool') -OutputDirectory (Join-Path $env:RUNNER_TEMP "wm-notification-cpu-$env:GITHUB_RUN_ID") -KernelCpu
           } elseif ($env:NOTIFICATION_BASELINE -eq 'true') {
             & ./tools/automation/Test-GuestNotificationBaseline.ps1 -VMName SzaVerify01 -Credential $credential -StandardUser $env:GUEST_STANDARD_USER -RestoreExplorer:($env:RESTORE_EXPLORER -eq 'true') -OutputPath (Join-Path $env:RUNNER_TEMP "wm-baseline-$env:GITHUB_RUN_ID.json")
           } elseif ($env:RESTORE_EXPLORER -eq 'true') {
