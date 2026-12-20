@@ -4,6 +4,14 @@ name: WindowManager VM acceptance
 # mode included. WindowManager owns the staged scenario and candidate pins.
 on:
   workflow_dispatch:
+    inputs:
+      scenario:
+        description: WindowManager acceptance scenario
+        type: choice
+        default: Full
+        options:
+          - Full
+          - Power
 
 permissions:
   contents: read
@@ -39,9 +47,11 @@ jobs:
           persist-credentials: false
       - name: Stage and validate the app-owned candidate
         shell: pwsh
+        env:
+          SCENARIO: ${{ inputs.scenario }}
         run: |
           $ErrorActionPreference = 'Stop'
-          & windowmanager/tools/Stage-AutomationAcceptance.ps1 -OutputDirectory out
+          & windowmanager/tools/Stage-AutomationAcceptance.ps1 -OutputDirectory out -Scenario $env:SCENARIO
           & automation/Invoke-VmScenario.ps1 -ScenarioPath out/windows-vm.json -ValidateOnly
       - name: Upload the staged input
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

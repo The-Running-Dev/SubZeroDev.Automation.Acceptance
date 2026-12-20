@@ -73,5 +73,7 @@ jobs:
       - name: Validate the app-owned WindowManager scenario
         shell: pwsh
         run: |
-          & windowmanager/tools/Stage-AutomationAcceptance.ps1 -OutputDirectory app/artifacts/windowmanager
-          & automation/Invoke-VmScenario.ps1 -ScenarioPath app/artifacts/windowmanager/windows-vm.json -ValidateOnly
+          foreach ($scenario in 'Full', 'Power') {
+            & windowmanager/tools/Stage-AutomationAcceptance.ps1 -OutputDirectory "app/artifacts/windowmanager-$scenario" -Scenario $scenario
+            & automation/Invoke-VmScenario.ps1 -ScenarioPath "app/artifacts/windowmanager-$scenario/windows-vm.json" -ValidateOnly
+          }
