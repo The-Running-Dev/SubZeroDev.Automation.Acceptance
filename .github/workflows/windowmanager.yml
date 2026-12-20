@@ -12,6 +12,7 @@ on:
         options:
           - Full
           - Power
+          - Native
 
 permissions:
   contents: read
