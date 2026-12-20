@@ -25,7 +25,7 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: The-Running-Dev/SubZeroDev.WindowManager
-          ref: 376fe0c5166151f2dcd9933483687382ba442701
+          ref: 16567e986c1fa2e906aafe7d9995da7bcd98cd75
           persist-credentials: false
       - name: Read current guest faults without resetting the VM
         shell: pwsh
