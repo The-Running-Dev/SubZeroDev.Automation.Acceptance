@@ -2,6 +2,11 @@ name: WindowManager existing VM diagnostics
 
 on:
   workflow_dispatch:
+    inputs:
+      restore_explorer:
+        description: Restore the disposable fixture to Explorer before the independent notification baseline
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -12,11 +17,11 @@ jobs:
     runs-on: [self-hosted, Windows, windows-hyperv]
     timeout-minutes: 10
     steps:
-      - name: Check out read-only diagnostic script
+      - name: Check out diagnostic scripts
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: The-Running-Dev/SubZeroDev.WindowManager
-          ref: fa58bab599e8f16353ea5e7968a876daf4c9c11b
+          ref: 00e95516758d299509ee699f4d11349e2fae67c1
           persist-credentials: false
       - name: Read current guest faults without resetting the VM
         shell: pwsh
@@ -24,13 +29,14 @@ jobs:
           GUEST_ADMIN_USER: ${{ secrets.GUEST_ADMIN_USER }}
           GUEST_ADMIN_PASSWORD: ${{ secrets.GUEST_ADMIN_PASSWORD }}
           GUEST_STANDARD_USER: ${{ secrets.GUEST_STANDARD_USER }}
+          RESTORE_EXPLORER: ${{ inputs.restore_explorer }}
         run: |
           $ErrorActionPreference = 'Stop'
           $secret = ConvertTo-SecureString $env:GUEST_ADMIN_PASSWORD -AsPlainText -Force
           $credential = [pscredential]::new($env:GUEST_ADMIN_USER, $secret)
           $output = Join-Path $env:RUNNER_TEMP "wm-diagnostics-$env:GITHUB_RUN_ID.json"
-          & ./tools/automation/Read-GuestDiagnostics.ps1 -VMName SzaVerify01 -Credential $credential -OutputPath $output
-          & ./tools/automation/Test-GuestNotificationBaseline.ps1 -VMName SzaVerify01 -Credential $credential -StandardUser $env:GUEST_STANDARD_USER -OutputPath (Join-Path $env:RUNNER_TEMP "wm-baseline-$env:GITHUB_RUN_ID.json")
+          & ./tools/automation/Read-GuestDiagnostics.ps1 -VMName SzaVerify01 -Credential $credential -StandardUser $env:GUEST_STANDARD_USER -OutputPath $output
+          & ./tools/automation/Test-GuestNotificationBaseline.ps1 -VMName SzaVerify01 -Credential $credential -StandardUser $env:GUEST_STANDARD_USER -RestoreExplorer:($env:RESTORE_EXPLORER -eq 'true') -OutputPath (Join-Path $env:RUNNER_TEMP "wm-baseline-$env:GITHUB_RUN_ID.json")
       - name: Upload Windows service and crash diagnostics
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
