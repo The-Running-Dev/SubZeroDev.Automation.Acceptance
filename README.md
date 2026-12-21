@@ -19,6 +19,8 @@ WindowManager owns its scenario, guest hook and candidate pins. The build job ch
 
 The current pin stages [r41](https://github.com/The-Running-Dev/SubZeroDev.WindowManager/releases/tag/acceptance-vm-2026-12-21-r41), including a bounded wait for the sign-in input desktop before reading Shift and a fresh tray-icon lookup before the physical right click. It retains native window identity, seventeen shell recovery/power stages, recovery-dialog foreground handoff and independent notification activation. Exact-bundle installer and automation checks run in PowerShell 5.1 and 7; Full execution supplies native qualification. Run it once from the host:
 
+The first r41 Full run [50694929718](https://github.com/The-Running-Dev/SubZeroDev.Automation.Acceptance/actions/runs/50694929718) passed ten stages and retained 115 Pass / 0 Fail / 5 Inconclusive / 6 Skipped observations, then stopped because the reboot input worker received no Hyper-V keyboard. [Shared runner PR #52](https://github.com/The-Running-Dev/SubZeroDev.Automation/pull/52) repairs that temporary absence without counting it as successful input. Both validation and WindowManager execution pin merge `906bfbfabf1100145a46a6b627f87e14d44fd322`. Repeat the same immutable r41 application to qualify fresh held-Shift and subsequent stages; the original failed evidence remains retained.
+
 ```powershell
 gh workflow run windowmanager.yml --repo The-Running-Dev/SubZeroDev.Automation.Acceptance --ref main
 gh run list --repo The-Running-Dev/SubZeroDev.Automation.Acceptance --workflow windowmanager.yml --limit 1
